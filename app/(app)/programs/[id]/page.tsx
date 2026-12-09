@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ProgramForm from '@/components/ProgramForm';
-import { Chip, Empty, PillSelect, Progress, Sheet } from '@/components/ui';
+import { Chip, Empty, PillSelect, Progress, Sheet, Btn, Panel } from '@/components/ui';
 import { buildChecklist, checklistProgress, NEXT_STATUS, withDocStatus, type ChecklistItem } from '@/lib/checklist';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { newId, useApp } from '@/lib/store';
@@ -26,7 +26,7 @@ export default function ProgramDetail() {
   const [notes, setNotes] = useState<string | null>(null);
 
   if (!program) {
-    return <Empty title="Program not found" action={<Link href="/programs" className="btn">Back to programs</Link>}>It may have been deleted.</Empty>;
+    return <Empty title="Program not found" action={<Btn asChild><Link href="/programs">Back to programs</Link></Btn>}>It may have been deleted.</Empty>;
   }
   const p = program;
   const items = buildChecklist(p, s.referees);
@@ -70,12 +70,12 @@ export default function ProgramDetail() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {p.applyLink && <a href={p.applyLink} target="_blank" rel="noreferrer" className="btn btn-primary"><ExternalLink size={17} aria-hidden /> Application page</a>}
-          <button className="btn" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden /> Edit</button>
+          {p.applyLink && <Btn asChild variant="primary"><a href={p.applyLink} target="_blank" rel="noreferrer"><ExternalLink size={17} aria-hidden /> Application page</a></Btn>}
+          <Btn onClick={() => setEditing(true)}><Pencil size={16} aria-hidden /> Edit</Btn>
         </div>
       </header>
 
-      <section className="panel mb-6 grid gap-5 p-4 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-6" aria-label="Deadline and status">
+      <Panel as="section" className="mb-6 grid gap-5 p-4 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-6" aria-label="Deadline and status">
         <div className="flex items-baseline gap-3">
           <span className={`num font-serif text-[56px] font-medium leading-none tracking-tight ${days !== null && days <= 14 ? 'late' : ''}`}>{days === null ? '—' : Math.abs(days)}</span>
           <span className="text-[15px] text-ink-2">{days === null ? 'rolling' : days < 0 ? 'days past' : days === 1 ? 'day left' : 'days left'}</span>
@@ -87,18 +87,18 @@ export default function ProgramDetail() {
             {stale
               ? <span className="marker">{p.lastVerified ? `Verified ${formatDate(p.lastVerified)}; re-check` : 'Never verified against the official page'}</span>
               : <span className="text-moss">Verified {formatDate(p.lastVerified)}</span>}
-            <button className="btn btn-sm btn-quiet" onClick={() => save({ lastVerified: s.today }, 'Marked as verified today')}><Check size={16} aria-hidden /> I checked it today</button>
+            <Btn variant="quiet" size="sm" onClick={() => save({ lastVerified: s.today }, 'Marked as verified today')}><Check size={16} aria-hidden /> I checked it today</Btn>
           </p>
         </div>
         <div className="flex flex-wrap gap-2 md:flex-col md:items-end">
           <PillSelect<ApplicationStatus> label="Status" value={p.status} options={APPLICATION_STATUSES} tone={x => STATUS_TONE[x]} onChange={status => save({ status }, `Status: ${status}`)} />
           <PillSelect<Priority> label="Priority" value={p.priority} options={['High', 'Medium', 'Low']} tone={x => PRIORITY_TONE[x]} onChange={priority => save({ priority }, `Priority: ${priority}`)} />
         </div>
-      </section>
+      </Panel>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="panel p-4 md:p-5" aria-labelledby="docs">
+          <Panel as="section" className="p-4 md:p-5" aria-labelledby="docs">
             <div className="mb-1 flex items-baseline justify-between gap-4">
               <h2 id="docs" className="section-title">Application checklist</h2>
               <span className="num text-sm text-ink-3">{prog.done} of {prog.total} done</span>
@@ -125,7 +125,7 @@ export default function ProgramDetail() {
                       </button>
                     )}
                     {it.custom && (
-                      <button className="icon-btn" aria-label={`Remove ${it.name}`} onClick={() => save({ documents: p.documents.filter(d => d.id !== it.id) }, 'Item removed')}><X size={18} /></button>
+                      <Btn flat variant="quiet" icon aria-label={`Remove ${it.name}`} onClick={() => save({ documents: p.documents.filter(d => d.id !== it.id) }, 'Item removed')}><X size={18} /></Btn>
                     )}
                   </li>
                 );
@@ -135,11 +135,11 @@ export default function ProgramDetail() {
               <label className="flex-1"><span className="sr-only">New checklist item</span>
                 <input className="field" placeholder="Add an item, e.g. Writing sample" value={newItem} onChange={e => setNewItem(e.target.value)} />
               </label>
-              <button className="btn" aria-label="Add item"><Plus size={18} /></button>
+              <Btn aria-label="Add item"><Plus size={18} /></Btn>
             </form>
-          </section>
+          </Panel>
 
-          <section className="panel p-4 md:p-5" aria-labelledby="refs">
+          <Panel as="section" className="p-4 md:p-5" aria-labelledby="refs">
             <h2 id="refs" className="section-title mb-2">Reference letters</h2>
             {letters.length === 0 && <p className="text-[14px] text-ink-3">No letters requested for this program yet.</p>}
             <ul>
@@ -165,9 +165,9 @@ export default function ProgramDetail() {
                 </select>
               </label>
             ) : s.referees.length === 0 && <Link href="/referees" className="mt-2 inline-block text-sm font-semibold text-accent">Add your referees</Link>}
-          </section>
+          </Panel>
 
-          <section className="panel p-4 md:p-5" aria-labelledby="details">
+          <Panel as="section" className="p-4 md:p-5" aria-labelledby="details">
             <h2 id="details" className="section-title mb-3">Details</h2>
             <dl className="grid gap-4 text-[15px]">
               {([['Funding', p.funding.includes(p.fundingAmount) ? p.funding : [p.fundingAmount, p.funding].filter(Boolean).join('. ')], ['Eligibility', p.eligibility], ['Requirements', p.requirements], ['Competitiveness', p.competitiveness], ['Duration', p.duration], ['Other', p.otherInfo]] as const)
@@ -181,11 +181,11 @@ export default function ProgramDetail() {
                 onBlur={() => { if (notes !== null && notes !== p.notes) save({ notes }, 'Notes saved'); setNotes(null); }} />
               <span className="mt-1 block text-[13px] text-ink-3">Saves when you leave the box.</span>
             </label>
-          </section>
+          </Panel>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <section className="panel p-4" aria-labelledby="fac">
+          <Panel as="section" className="p-4" aria-labelledby="fac">
             <h2 id="fac" className="section-title mb-2">Faculty here</h2>
             {faculty.length === 0 ? <p className="text-[14px] text-ink-3">No supervisors saved for {p.university}.</p> : (
               <ul>
@@ -202,9 +202,9 @@ export default function ProgramDetail() {
                 })}
               </ul>
             )}
-          </section>
+          </Panel>
 
-          <section className="panel p-4" aria-labelledby="fund">
+          <Panel as="section" className="p-4" aria-labelledby="fund">
             <h2 id="fund" className="section-title">Funding you can pair with it</h2>
             <p className="mb-2 mt-1 text-[13px] text-ink-3">Federal and foundation awards, plus awards for {PROVINCE_NAMES[p.province] ?? p.province}.</p>
             <ul>
@@ -217,12 +217,12 @@ export default function ProgramDetail() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Panel>
 
-          <button className="btn btn-danger" onClick={async () => {
-            if (!confirm(`Delete ${p.university}, ${p.program}? This cannot be undone.`)) return;
-            if (await s.remove('programs', p.id, 'Program deleted')) router.push('/programs');
-          }}><Trash2 size={16} aria-hidden /> Delete program</button>
+          <Btn variant="danger" onClick={async () => {
+      if (!confirm(`Delete ${p.university}, ${p.program}? This cannot be undone.`)) return;
+      if (await s.remove('programs', p.id, 'Program deleted')) router.push('/programs');
+     }}><Trash2 size={16} aria-hidden /> Delete program</Btn>
         </aside>
       </div>
 

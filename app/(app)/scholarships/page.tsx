@@ -3,12 +3,13 @@
 import { Check, ExternalLink, Search } from 'lucide-react';
 import Link from 'next/link';
 import { use, useState } from 'react';
-import { Chip, Countdown, Empty, PageHeader, PillSelect } from '@/components/ui';
+import { Chip, Countdown, Empty, PageHeader, PillSelect, Btn, Panel } from '@/components/ui';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { useApp } from '@/lib/store';
 import { OPEN_PROGRAM, STALE_AFTER_DAYS } from '@/lib/today';
 import type { EligibilityStatus, Scholarship, ScholarshipStatus } from '@/lib/types';
 import { ELIGIBILITY_TONE, PROVINCE_NAMES, SCHOLARSHIP_STATUSES, STATUS_TONE, matches } from '@/lib/utils';
+import { GlassTabs } from '@/components/liquid-glass';
 
 const VIEWS = {
   open: { label: 'Open to me', test: (s: Scholarship) => !s.discontinued && s.eligibleForMe !== 'No' && !['Awarded', 'Not Awarded'].includes(s.status) },
@@ -40,13 +41,12 @@ export default function ScholarshipsPage({ searchParams }: { searchParams: Promi
         <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden />
         <input className="field pl-10" type="search" placeholder="Name or note" value={q} onChange={e => setQ(e.target.value)} />
       </label>
-      <div className="scroll-x mb-5" role="group" aria-label="Show">
-        {(Object.keys(VIEWS) as View[]).map(v => (
-          <button key={v} className="filter-chip" aria-pressed={view === v} onClick={() => setView(v)}>{VIEWS[v].label}</button>
-        ))}
+      <div className="scroll-x mb-5">
+        <GlassTabs aria-label="Show" size="lg" value={view} onValueChange={setView}
+          options={(Object.keys(VIEWS) as View[]).map(v => ({ value: v, label: VIEWS[v].label }))} />
       </div>
 
-      {shown.length === 0 && <div className="panel"><Empty title="Nothing here">Try another filter.</Empty></div>}
+      {shown.length === 0 && <Panel as="div"><Empty title="Nothing here">Try another filter.</Empty></Panel>}
       <ul className="grid gap-4 xl:grid-cols-2">
         {shown.map(s => {
           const targets = programs.filter(p => OPEN_PROGRAM.includes(p.status) && (!s.provinces.length || s.provinces.includes(p.province)));
@@ -101,8 +101,8 @@ export default function ScholarshipsPage({ searchParams }: { searchParams: Promi
               <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3 text-[13px]">
                 {stale && !s.discontinued ? <span className="marker">{s.lastVerified ? `Checked ${formatDate(s.lastVerified)}` : 'Never verified'}</span> : <span className="text-ink-3">Verified {formatDate(s.lastVerified)}</span>}
                 <span className="ml-auto flex gap-1">
-                  {!s.discontinued && <button className="btn btn-sm btn-quiet" onClick={() => update('scholarships', s.id, { lastVerified: today }, 'Marked as verified today')}><Check size={16} aria-hidden /> Verified</button>}
-                  {s.link && <a href={s.link} target="_blank" rel="noreferrer" className="btn btn-sm"><ExternalLink size={15} aria-hidden /> Website</a>}
+                  {!s.discontinued && <Btn flat variant="quiet" size="sm" onClick={() => update('scholarships', s.id, { lastVerified: today }, 'Marked as verified today')}><Check size={16} aria-hidden /> Verified</Btn>}
+                  {s.link && <Btn flat asChild size="sm"><a href={s.link} target="_blank" rel="noreferrer"><ExternalLink size={15} aria-hidden /> Website</a></Btn>}
                 </span>
               </div>
             </li>

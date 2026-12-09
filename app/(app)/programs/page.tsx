@@ -3,13 +3,14 @@
 import { Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { use, useMemo, useState } from 'react';
-import { Countdown, Empty, PageHeader, PillSelect, Progress } from '@/components/ui';
+import { Countdown, Empty, PageHeader, PillSelect, Progress, Btn, Panel } from '@/components/ui';
 import { buildChecklist, checklistProgress } from '@/lib/checklist';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { useApp } from '@/lib/store';
 import { OPEN_PROGRAM, STALE_AFTER_DAYS } from '@/lib/today';
 import type { ApplicationStatus, Program } from '@/lib/types';
 import { APPLICATION_STATUSES, STATUS_TONE, matches } from '@/lib/utils';
+import { GlassTabs } from '@/components/liquid-glass';
 
 const VIEWS = {
   open: { label: 'To submit', test: (p: Program) => OPEN_PROGRAM.includes(p.status) },
@@ -64,7 +65,7 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
       <PageHeader
         title="Programs"
         lede={`${programs.filter(p => OPEN_PROGRAM.includes(p.status)).length} still to submit, ${programs.length} in total.`}
-        actions={<Link href="/programs/new" className="btn btn-primary"><Plus size={18} aria-hidden /> Add program</Link>}
+        actions={<Btn asChild variant="primary"><Link href="/programs/new"><Plus size={18} aria-hidden /> Add program</Link></Btn>}
       />
 
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
@@ -84,13 +85,12 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      <div className="scroll-x mb-5" role="group" aria-label="Show">
-        {(Object.keys(VIEWS) as View[]).map(v => (
-          <button key={v} className="filter-chip" aria-pressed={view === v} onClick={() => setView(v)}>{VIEWS[v].label}</button>
-        ))}
+      <div className="scroll-x mb-5">
+        <GlassTabs aria-label="Show" size="lg" value={view} onValueChange={setView}
+          options={(Object.keys(VIEWS) as View[]).map(v => ({ value: v, label: VIEWS[v].label }))} />
       </div>
 
-      <div className="panel overflow-hidden">
+      <Panel flat as="div" className="overflow-hidden">
         <div className="hidden grid-cols-[minmax(0,1fr)_150px_150px_170px] gap-4 border-b border-line px-4 py-2.5 text-[13px] font-semibold text-ink-3 md:grid">
           <span>{shown.length} {shown.length === 1 ? 'program' : 'programs'}</span><span>Deadline</span><span>Documents</span><span>Status</span>
         </div>
@@ -124,7 +124,7 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
             </li>
           ))}
         </ul>
-      </div>
+      </Panel>
     </div>
   );
 }
