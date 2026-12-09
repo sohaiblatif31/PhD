@@ -261,8 +261,11 @@ a {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    padding: max(12px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     overflow-y: auto;
+    /* The glass canvas draws its rim and shadow a few px past the card; that must not
+       make the rail scroll sideways (overflow-y: auto would otherwise allow it). */
+    overflow-x: hidden;
   }
   /* The rail is a tall Liquid Glass card. */
   .rail-glass {
@@ -319,7 +322,7 @@ a {
     --rail: 248px;
   }
   .rail {
-    padding: 16px 0 16px 16px;
+    padding: 16px 8px 16px 16px;
   }
   .rail-glass {
     padding: 22px 12px;
