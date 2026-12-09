@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import CalendarLinks from '@/components/CalendarLinks';
-import { Chip, PageHeader } from '@/components/ui';
+import { Chip, PageHeader, Btn, Panel } from '@/components/ui';
 import { daysUntil } from '@/lib/dates';
 import { useApp } from '@/lib/store';
 import { OPEN_PROGRAM } from '@/lib/today';
@@ -39,13 +39,13 @@ export default function CalendarPage() {
     <div>
       <PageHeader title="Calendar" lede="Deadlines and follow-ups. Subscribe once and they stay in sync with your iPhone, iPad and Mac calendars." actions={<CalendarLinks />} />
 
-      <section className="panel mb-8 hidden p-4 md:block" aria-label="Month">
+      <Panel as="section" className="mb-8 hidden p-4 md:block" aria-label="Month">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="section-title">{format(month, 'MMMM yyyy')}</h2>
           <div className="flex gap-1">
-            <button className="icon-btn" aria-label="Previous month" onClick={() => setMonth(m => addMonths(m, -1))}><ChevronLeft size={20} /></button>
-            <button className="btn btn-sm btn-quiet" onClick={() => setMonth(startOfMonth(parseISO(s.today)))}>Today</button>
-            <button className="icon-btn" aria-label="Next month" onClick={() => setMonth(m => addMonths(m, 1))}><ChevronRight size={20} /></button>
+            <Btn variant="quiet" icon aria-label="Previous month" onClick={() => setMonth(m => addMonths(m, -1))}><ChevronLeft size={20} /></Btn>
+            <Btn variant="quiet" size="sm" onClick={() => setMonth(startOfMonth(parseISO(s.today)))}>Today</Btn>
+            <Btn variant="quiet" icon aria-label="Next month" onClick={() => setMonth(m => addMonths(m, 1))}><ChevronRight size={20} /></Btn>
           </div>
         </div>
         <div className="grid grid-cols-7 border-l border-t border-line text-[13px]">
@@ -65,7 +65,7 @@ export default function CalendarPage() {
             );
           })}
         </div>
-      </section>
+      </Panel>
 
       <section aria-labelledby="agenda">
         <h2 id="agenda" className="section-title mb-3">Coming up</h2>
@@ -73,7 +73,7 @@ export default function CalendarPage() {
         {agenda.map(([ym, evs]) => (
           <div key={ym} className="mb-6">
             <h3 className="mb-2 text-[14px] font-semibold text-ink-3">{format(parseISO(`${ym}-01`), 'MMMM yyyy')}</h3>
-            <ul className="panel">
+            <Panel flat as="ul">
               {evs!.map(e => (
                 <li key={`${e.kind}-${e.id}`} className="list-row !p-0">
                   <Link href={e.href} className="flex min-h-14 items-center gap-4 px-4 py-2.5">
@@ -89,7 +89,7 @@ export default function CalendarPage() {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Panel>
           </div>
         ))}
       </section>

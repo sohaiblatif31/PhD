@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { logout } from '@/app/actions';
 import CalendarLinks from '@/components/CalendarLinks';
-import { PageHeader } from '@/components/ui';
+import { PageHeader, Btn, Panel } from '@/components/ui';
 
 const LINKS = [
   { href: '/tracker', label: 'Board', note: 'Every program by stage', icon: Columns3 },
@@ -29,7 +29,7 @@ export default function MorePage() {
     <div className="max-w-3xl">
       <PageHeader title="More" />
 
-      <ul className="panel mb-8 md:hidden">
+      <Panel as="ul" className="mb-8 md:hidden">
         {LINKS.map(({ href, label, note, icon: Icon }) => (
           <li key={href} className="border-t border-line first:border-0">
             <Link href={href} className="flex min-h-16 items-center gap-4 px-4 py-3">
@@ -39,7 +39,7 @@ export default function MorePage() {
             </Link>
           </li>
         ))}
-      </ul>
+      </Panel>
 
       <section className="mb-8" aria-labelledby="cal">
         <h2 id="cal" className="section-title">Deadlines in your calendar</h2>
@@ -51,9 +51,9 @@ export default function MorePage() {
         <h2 id="exp" className="section-title">Export your data</h2>
         <p className="mb-3 mt-1 text-[14px] text-ink-2">A full copy for safekeeping, or spreadsheets to open in Numbers or Excel.</p>
         <div className="flex flex-wrap gap-2">
-          <a className="btn" href="/api/export?format=json" download><FileJson size={18} aria-hidden /> Everything (JSON)</a>
+          <Btn asChild><a href="/api/export?format=json" download><FileJson size={18} aria-hidden /> Everything (JSON)</a></Btn>
           {(['programs', 'scholarships', 'supervisors', 'referees'] as const).map(t => (
-            <a key={t} className="btn" href={`/api/export?format=csv&table=${t}`} download><FileSpreadsheet size={18} aria-hidden /> {t[0].toUpperCase() + t.slice(1)} (CSV)</a>
+            <Btn key={t} asChild><a href={`/api/export?format=csv&table=${t}`} download><FileSpreadsheet size={18} aria-hidden /> {t[0].toUpperCase() + t.slice(1)} (CSV)</a></Btn>
           ))}
         </div>
       </section>
@@ -69,7 +69,7 @@ export default function MorePage() {
       </section>
 
       <form action={logout}>
-        <button className="btn btn-danger"><LogOut size={18} aria-hidden /> Sign out</button>
+        <Btn variant="danger"><LogOut size={18} aria-hidden /> Sign out</Btn>
       </form>
     </div>
   );

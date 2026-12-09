@@ -3,12 +3,13 @@
 import { Copy, ExternalLink, Mail, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { use, useMemo, useState } from 'react';
-import { Chip, Empty, Field, PageHeader, Sheet } from '@/components/ui';
+import { Chip, Empty, Field, PageHeader, Sheet, Btn, Panel } from '@/components/ui';
 import { addDaysISO, daysUntil, formatDate } from '@/lib/dates';
 import { newId, useApp } from '@/lib/store';
 import { outreachStage, type OutreachStage } from '@/lib/today';
 import type { Supervisor } from '@/lib/types';
 import { matches, sameUniversity } from '@/lib/utils';
+import { GlassTabs } from '@/components/liquid-glass';
 
 const FOLLOW_UP_DAYS = 10;
 const STAGES: (OutreachStage | 'All')[] = ['All', 'To contact', 'Follow up', 'Waiting', 'Replied'];
@@ -74,7 +75,7 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
   return (
     <div>
       <PageHeader title="Supervisors" lede="Who to email, who to chase, who replied. Logging an email sets a follow-up 10 days out."
-        actions={<button className="btn btn-primary" onClick={() => setEditing({ id: null, draft: emptyDraft() })}><Plus size={18} aria-hidden /> Add supervisor</button>} />
+        actions={<Btn variant="primary" onClick={() => setEditing({ id: null, draft: emptyDraft() })}><Plus size={18} aria-hidden /> Add supervisor</Btn>} />
 
       <div className="mb-4 flex flex-col gap-3 md:flex-row">
         <label className="relative flex-1">
@@ -87,15 +88,12 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
           {universities.map(u => <option key={u}>{u}</option>)}
         </select>
       </div>
-      <div className="scroll-x mb-5" role="group" aria-label="Outreach stage">
-        {STAGES.map(st => (
-          <button key={st} className="filter-chip" aria-pressed={stage === st} onClick={() => setStage(st)}>
-            {st} <span className="num opacity-70">{counts[st]}</span>
-          </button>
-        ))}
+      <div className="scroll-x mb-5">
+        <GlassTabs aria-label="Outreach stage" size="lg" value={stage} onValueChange={setStage}
+          options={STAGES.map(st => ({ value: st, label: <>{st} <span className="num opacity-70">{counts[st]}</span></> }))} />
       </div>
 
-      <div className="panel overflow-hidden">
+      <Panel flat as="div" className="overflow-hidden">
         {shown.length === 0 && <Empty title="No one here">Change the filter or add a supervisor.</Empty>}
         <ul>
           {shown.map(({ s, stage: st }) => {
@@ -120,8 +118,8 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0 md:max-w-[340px] md:justify-end">
                   {st === 'To contact' && <>
-                    <button className="btn btn-sm btn-primary" onClick={() => { setEmailFor(s); setBody(emailBody(s)); }}><Mail size={16} aria-hidden /> Draft email</button>
-                    <button className="btn btn-sm" onClick={() => markEmailed(s)}><Send size={15} aria-hidden /> I emailed them</button>
+                    <Btn flat variant="primary" size="sm" onClick={() => { setEmailFor(s); setBody(emailBody(s)); }}><Mail size={16} aria-hidden /> Draft email</Btn>
+                    <Btn flat size="sm" onClick={() => markEmailed(s)}><Send size={15} aria-hidden /> I emailed them</Btn>
                   </>}
                   {(st === 'Follow up' || st === 'Waiting') && <>
                     <button className={`btn btn-sm ${st === 'Follow up' ? 'btn-primary' : ''}`} onClick={() => markEmailed(s)}>Followed up</button>
@@ -134,14 +132,14 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
                       <option value="Positive">Positive</option><option value="Negative">Negative</option><option value="Awaiting">Wants more info</option><option value="">Undo reply</option>
                     </select>
                   )}
-                  {s.website && <a className="icon-btn" href={s.website} target="_blank" rel="noreferrer" aria-label={`${s.name} website`}><ExternalLink size={18} /></a>}
-                  <button className="icon-btn" aria-label={`Edit ${s.name}`} onClick={() => setEditing({ id: s.id, draft: { name: s.name, university: s.university, researchFocus: s.researchFocus, email: s.email, website: s.website, googleScholar: s.googleScholar, notes: s.notes } })}><Pencil size={18} /></button>
+                  {s.website && <Btn flat asChild variant="quiet" icon><a href={s.website} target="_blank" rel="noreferrer" aria-label={`${s.name} website`}><ExternalLink size={18} /></a></Btn>}
+                  <Btn flat variant="quiet" icon aria-label={`Edit ${s.name}`} onClick={() => setEditing({ id: s.id, draft: { name: s.name, university: s.university, researchFocus: s.researchFocus, email: s.email, website: s.website, googleScholar: s.googleScholar, notes: s.notes } })}><Pencil size={18} /></Btn>
                 </div>
               </li>
             );
           })}
         </ul>
-      </div>
+      </Panel>
 
       <Sheet open={!!editing} onOpenChange={o => !o && setEditing(null)} title={editing?.id ? 'Edit supervisor' : 'Add supervisor'}>
         {editing && (
@@ -155,10 +153,10 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
             <datalist id="unis">{universities.map(u => <option key={u} value={u} />)}</datalist>
             <Field label="Notes"><textarea className="field" rows={3} value={editing.draft.notes} onChange={e => setEditing({ ...editing, draft: { ...editing.draft, notes: e.target.value } })} /></Field>
             <div className="flex flex-wrap gap-2">
-              <button className="btn btn-primary flex-1 md:flex-none">{editing.id ? 'Save' : 'Add supervisor'}</button>
-              {editing.id && <button type="button" className="btn btn-danger" onClick={async () => {
-                if (confirm('Delete this supervisor?') && await remove('supervisors', editing.id!, 'Supervisor deleted')) setEditing(null);
-              }}><Trash2 size={16} aria-hidden /> Delete</button>}
+              <Btn variant="primary" className="flex-1 md:flex-none">{editing.id ? 'Save' : 'Add supervisor'}</Btn>
+              {editing.id && <Btn variant="danger" type="button" onClick={async () => {
+        if (confirm('Delete this supervisor?') && await remove('supervisors', editing.id!, 'Supervisor deleted')) setEditing(null);
+       }}><Trash2 size={16} aria-hidden /> Delete</Btn>}
             </div>
           </form>
         )}
@@ -170,12 +168,12 @@ export default function SupervisorsPage({ searchParams }: { searchParams: Promis
             <textarea className="field font-[inherit]" rows={14} value={body} onChange={e => setBody(e.target.value)} aria-label="Email draft" />
             <div className="flex flex-wrap gap-2">
               {emailFor.email && (
-                <a className="btn btn-primary" href={`mailto:${emailFor.email}?subject=${encodeURIComponent(`Prospective PhD student, Fall 2027: ${emailFor.researchFocus.split(',')[0] || 'research inquiry'}`)}&body=${encodeURIComponent(body)}`}>
+                <Btn asChild variant="primary"><a href={`mailto:${emailFor.email}?subject=${encodeURIComponent(`Prospective PhD student, Fall 2027: ${emailFor.researchFocus.split(',')[0] || 'research inquiry'}`)}&body=${encodeURIComponent(body)}`}>
                   <Mail size={17} aria-hidden /> Open in Mail
-                </a>
+                </a></Btn>
               )}
-              <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(body); notify('Draft copied'); } catch { notify('Could not copy', true); } }}><Copy size={16} aria-hidden /> Copy</button>
-              <button className="btn btn-quiet" onClick={() => { markEmailed(emailFor); setEmailFor(null); }}>I sent it</button>
+              <Btn onClick={async () => { try { await navigator.clipboard.writeText(body); notify('Draft copied'); } catch { notify('Could not copy', true); } }}><Copy size={16} aria-hidden /> Copy</Btn>
+              <Btn variant="quiet" onClick={() => { markEmailed(emailFor); setEmailFor(null); }}>I sent it</Btn>
             </div>
           </div>
         )}
