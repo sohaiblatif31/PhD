@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react';
 import type { Program } from '@/lib/types';
 import { APPLICATION_STATUSES, PROVINCES, PROVINCE_NAMES } from '@/lib/utils';
 import { Field } from './ui';
-import { Btn } from '@/components/ui';
 
 export type ProgramDraft = Omit<Program, 'id' | 'supervisors' | 'documents' | 'createdAt' | 'updatedAt' | 'lastVerified'>;
 
@@ -95,8 +94,8 @@ export default function ProgramForm({ initial, submitLabel, onSubmit, onCancel }
       <Field label="Notes"><textarea className="field" rows={4} {...text('notes')} /></Field>
       {error && <p className="text-sm text-red" role="alert">{error}</p>}
       <div className="sticky bottom-0 -mx-1 flex gap-2 bg-surface px-1 py-3">
-        <Btn variant="primary" className="flex-1 md:flex-none" disabled={busy}>{busy ? 'Saving…' : submitLabel}</Btn>
-        {onCancel && <Btn variant="quiet" type="button" onClick={onCancel}>Cancel</Btn>}
+        <button className="btn btn-primary flex-1 md:flex-none" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
+        {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
   );

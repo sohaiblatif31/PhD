@@ -1,18 +1,5 @@
 @import "tailwindcss";
 
-/* Tailwind's dark: (used by the Liquid Glass components) follows the app's own theme rule:
-   the system setting, unless More → Appearance forces light or dark (data-theme). */
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
-    @slot;
-  }
-}
-
 /*
   Identity: doctoral regalia. In North American academic dress the PhD hood is dark blue and the
   doctoral tassel is gold. Doctoral blue carries every action and the current page; gold appears in one
@@ -149,15 +136,7 @@ html {
 }
 
 body {
-  /* A soft wash of the identity colours, so Liquid Glass has something to bend. On the page
-     itself (not a fixed layer): the glass engine paints the page behind it and skips fixed
-     elements. Plain rgba, which its canvas renderer reads in every browser. */
-  background:
-    radial-gradient(560px 400px at 6% 40px, rgba(31, 58, 147, 0.2), transparent 70%),
-    radial-gradient(480px 380px at 98% 260px, rgba(224, 165, 38, 0.18), transparent 70%),
-    radial-gradient(620px 440px at 24% 900px, rgba(15, 122, 128, 0.13), transparent 70%),
-    radial-gradient(540px 420px at 92% 1350px, rgba(105, 65, 198, 0.13), transparent 70%),
-    var(--paper);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -213,7 +192,15 @@ a {
   right: max(12px, env(safe-area-inset-right));
   bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 40;
-  /* The pill itself is a Liquid Glass card (Shell.tsx). */
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border: 1px solid color-mix(in srgb, var(--line-strong) 60%, transparent);
+  box-shadow: var(--shadow-float);
 }
 
 .tab {
@@ -233,6 +220,7 @@ a {
 
 .tab[aria-current="page"] {
   color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .rail {
@@ -261,16 +249,10 @@ a {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    padding: max(18px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: var(--surface);
+    border-right: 1px solid var(--line);
     overflow-y: auto;
-  }
-  /* The rail is a tall Liquid Glass card. */
-  .rail-glass {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-height: 100%;
-    padding: 14px 8px;
   }
   .main {
     margin-left: var(--rail);
@@ -306,6 +288,7 @@ a {
     color: var(--ink);
   }
   .rail-link[aria-current="page"] {
+    background: var(--accent-soft);
     color: var(--accent);
   }
   .rail-foot {
@@ -319,10 +302,7 @@ a {
     --rail: 248px;
   }
   .rail {
-    padding: 16px 0 16px 16px;
-  }
-  .rail-glass {
-    padding: 22px 12px;
+    padding: 28px 16px;
   }
   .rail-brand {
     justify-content: flex-start;
@@ -848,15 +828,13 @@ li:first-child > .ledger-row {
   max-height: 92dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 8px max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   animation: rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* The sheet's pane is a Liquid Glass card (ui.tsx → Sheet). */
-.sheet-glass {
-  padding: 8px max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-}
-
-.sheet-glass::before {
+.sheet::before {
   content: "";
   display: block;
   width: 40px;
@@ -877,7 +855,7 @@ li:first-child > .ledger-row {
     box-shadow: var(--shadow-float);
     animation: pop 0.18s ease;
   }
-  .sheet-glass::before {
+  .sheet::before {
     display: none;
   }
 }

@@ -2,9 +2,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { Children, cloneElement, useEffect, type ElementType, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
-import { GlassButton, GlassCard, type GlassButtonProps } from '@/components/liquid-glass';
-import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast';
+import { useEffect, type ReactNode } from 'react';
 import { countdown } from '@/lib/dates';
 import { useApp } from '@/lib/store';
 import { cn, type Tone } from '@/lib/utils';
@@ -68,16 +66,14 @@ export function Sheet({ open, onOpenChange, title, description, children }: {
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="sheet">
-          <GlassCard className="sheet-glass rounded-t-[28px] rounded-b-none">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="section-title">{title}</Dialog.Title>
               {description ? <Dialog.Description className="mt-1 text-sm text-ink-3">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
             </div>
-            <Dialog.Close asChild><Btn icon className="-mr-2 -mt-2" aria-label="Close"><X size={20} /></Btn></Dialog.Close>
+            <Dialog.Close className="icon-btn -mr-2 -mt-2" aria-label="Close"><X size={20} /></Dialog.Close>
           </div>
           {children}
-          </GlassCard>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -94,89 +90,17 @@ export function Empty({ title, children, action }: { title: string; children?: R
   );
 }
 
-/** The app's notify() → a Liquid Glass toast (errors in red, and they stay longer). */
 export function Toaster() {
-  const current = useApp(s => s.toast);
+  const toast = useApp(s => s.toast);
   const clear = useApp(s => s.clearToast);
   useEffect(() => {
-    if (!current) return;
-    if (current.error) toast.error(current.message, { duration: 6000 });
-    else toast(current.message, { duration: 2600 });
-    clear();
-  }, [current, clear]);
-  return <GlassToaster side="top" align="center" />;
-}
-
-// ─── Liquid Glass building blocks ──────────────────────────────────────────
-
-type BtnProps = {
-  /** primary: tinted doctoral-blue glass. quiet: lighter clear glass. danger: red label. */
-  variant?: 'default' | 'primary' | 'quiet' | 'danger';
-  size?: 'sm' | 'md';
-  /** A round icon-only button. */
-  icon?: boolean;
-  /** Put the glass on the single child (a Link or an <a>) instead of a <button>. */
-  asChild?: boolean;
-  /** Plain CSS button, no glass: for buttons repeated in every row of a long list, where
-   *  hundreds of glass surfaces would overload the glass engine (seen with 82 supervisors). */
-  flat?: boolean;
-  className?: string;
-  children: ReactNode;
-} & Omit<GlassButtonProps, 'className' | 'children' | 'material' | 'size' | 'tint' | 'icon' | 'asChild'>;
-
-const BTN_LOOK = {
-  default: { material: 'clear', className: 'text-[var(--ink)]' },
-  primary: { material: 'tinted', className: 'bg-[var(--accent)] text-[var(--accent-ink)]' },
-  quiet: { material: 'clear', tint: 0.35, className: 'text-[var(--ink-2)]' },
-  danger: { material: 'clear', className: 'text-[var(--red)]' },
-} as const;
-
-/** Every button in the app: a Liquid Glass button (sizes keep 40–48px touch targets). */
-export function Btn({ variant = 'default', size = 'md', icon = false, asChild = false, flat = false, className, children, type, ...rest }: BtnProps) {
-  const look = BTN_LOOK[variant];
-  if (flat) {
-    const cls = cn(icon ? 'icon-btn' : 'btn', !icon && variant !== 'default' && `btn-${variant}`, !icon && size === 'sm' && 'btn-sm', className);
-    if (asChild) {
-      const child = Children.only(children) as ReactElement<{ className?: string }>;
-      return cloneElement(child, { ...rest, className: cn(cls, child.props.className) } as Record<string, unknown>);
-    }
-    return <button type={type ?? 'submit'} className={cls} {...(rest as Record<string, unknown>)}>{children}</button>;
-  }
+    if (!toast) return;
+    const t = setTimeout(clear, toast.error ? 6000 : 2600);
+    return () => clearTimeout(t);
+  }, [toast, clear]);
   return (
-    <GlassButton
-      material={look.material}
-      tint={'tint' in look ? look.tint : undefined}
-      size={size === 'sm' ? 'md' : 'lg'}
-      asChild={asChild}
-      // Same default as a plain <button>: inside a form it submits (GlassButton's own default is "button").
-      type={asChild ? undefined : type ?? 'submit'}
-      className={cn(look.className, icon && (size === 'sm' ? 'w-10 px-0' : 'w-12 px-0'), className)}
-      {...rest}
-    >
-      {children}
-    </GlassButton>
-  );
-}
-
-// Classes that place the card in the page stay on the glass; the rest (padding, grid,
-// gaps) go on the inner element, so layouts and list semantics are unchanged.
-const OUTER = /^(?:[a-z]+:)*(?:-?m[trblxy]?-|hidden$|block$|flex-1$|min-w-0$|w-full$|self-|order-|col-span-|row-span-|lift$)/;
-
-/** A card of the app (formerly `.panel`): Liquid Glass, with its own element inside. */
-// Any attribute of the inner element passes through (a form's action, a list's aria-label).
-export function Panel({ as: Tag = 'div', className = '', flat = false, children, ...rest }: {
-  as?: ElementType; className?: string; children?: ReactNode;
-  /** Plain CSS card, no glass: for open-ended data lists. A card thousands of pixels tall
-   *  (82 supervisors ≈ 28,000px) is beyond what a phone's GPU can draw as one glass surface. */
-  flat?: boolean;
-} & HTMLAttributes<HTMLElement> & Record<string, unknown>) {
-  if (flat) return <Tag className={cn('panel', className)} {...rest}>{children}</Tag>;
-  const tokens = className.split(/\s+/).filter(Boolean);
-  const outer = tokens.filter(t => OUTER.test(t) || t === 'overflow-hidden');
-  const inner = tokens.filter(t => !OUTER.test(t));
-  return (
-    <GlassCard className={cn('panel-glass rounded-[22px] text-[var(--ink)]', outer.join(' '))}>
-      <Tag className={inner.join(' ') || undefined} {...rest}>{children}</Tag>
-    </GlassCard>
+    <div aria-live="polite" role="status">
+      {toast && <div key={toast.id} className="toast" data-error={!!toast.error}>{toast.message}</div>}
+    </div>
   );
 }

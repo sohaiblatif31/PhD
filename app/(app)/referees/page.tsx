@@ -3,7 +3,7 @@
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Chip, Countdown, Empty, Field, PageHeader, Sheet, Btn, Panel } from '@/components/ui';
+import { Chip, Countdown, Empty, Field, PageHeader, Sheet } from '@/components/ui';
 import { LETTERS_NEEDED, letterCounts } from '@/lib/checklist';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { newId, useApp } from '@/lib/store';
@@ -36,26 +36,26 @@ export default function RefereesPage() {
   return (
     <div>
       <PageHeader title="Referees" lede={`Who is writing for you, for which programs, and what has arrived. Each program counts as ready at ${LETTERS_NEEDED} submitted letters.`}
-        actions={<Btn variant="primary" onClick={() => setEditing({ id: null, draft: empty() })}><Plus size={18} aria-hidden /> Add referee</Btn>} />
+        actions={<button className="btn btn-primary" onClick={() => setEditing({ id: null, draft: empty() })}><Plus size={18} aria-hidden /> Add referee</button>} />
 
       {referees.length === 0 ? (
-        <Panel as="div"><Empty title="No referees yet" action={<Btn variant="primary" onClick={() => setEditing({ id: null, draft: empty() })}>Add your first referee</Btn>}>
+        <div className="panel"><Empty title="No referees yet" action={<button className="btn btn-primary" onClick={() => setEditing({ id: null, draft: empty() })}>Add your first referee</button>}>
           Add the people writing your letters, then log which programs you asked them for.
-        </Empty></Panel>
+        </Empty></div>
       ) : (
         <ul className="grid gap-4 xl:grid-cols-2">
           {referees.map(r => {
             const asked = new Set(r.requests.map(q => q.programId));
             const sent = r.requests.filter(q => q.submittedAt).length;
             return (
-              <Panel flat as="li" key={r.id} className="p-4 md:p-5">
+              <li key={r.id} className="panel p-4 md:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="font-serif text-[21px] font-semibold leading-tight">{r.name}</h2>
                     <p className="text-[14px] text-ink-2">{[r.relationship, r.affiliation].filter(Boolean).join(', ')}</p>
                     {r.email && <a href={`mailto:${r.email}`} className="break-all text-[14px] font-medium text-accent">{r.email}</a>}
                   </div>
-                  <Btn flat variant="quiet" icon className="-mr-2 -mt-2" aria-label={`Edit ${r.name}`} onClick={() => setEditing({ id: r.id, draft: { name: r.name, email: r.email, affiliation: r.affiliation, relationship: r.relationship, notes: r.notes } })}><Pencil size={18} /></Btn>
+                  <button className="icon-btn -mr-2 -mt-2" aria-label={`Edit ${r.name}`} onClick={() => setEditing({ id: r.id, draft: { name: r.name, email: r.email, affiliation: r.affiliation, relationship: r.relationship, notes: r.notes } })}><Pencil size={18} /></button>
                 </div>
                 <p className="mt-3 text-[13px] font-semibold text-ink-3">{sent} of {r.requests.length} letters submitted</p>
                 <ul className="mt-1">
@@ -72,7 +72,7 @@ export default function RefereesPage() {
                           onClick={() => setRequests(r, r.requests.map(x => x.programId === q.programId ? { ...x, submittedAt: x.submittedAt ? null : today } : x), q.submittedAt ? 'Marked as not submitted' : 'Letter marked as submitted')}>
                           {q.submittedAt ? <><Check size={16} aria-hidden /> In</> : 'Mark in'}
                         </button>
-                        <Btn flat variant="quiet" icon aria-label={`Remove request for ${p?.university ?? 'program'}`} onClick={() => setRequests(r, r.requests.filter(x => x.programId !== q.programId), 'Request removed')}><X size={17} /></Btn>
+                        <button className="icon-btn" aria-label={`Remove request for ${p?.university ?? 'program'}`} onClick={() => setRequests(r, r.requests.filter(x => x.programId !== q.programId), 'Request removed')}><X size={17} /></button>
                       </li>
                     );
                   })}
@@ -83,7 +83,7 @@ export default function RefereesPage() {
                   {open.filter(p => !asked.has(p.id)).map(p => <option key={p.id} value={p.id}>{p.university}: {p.program}</option>)}
                 </select>
                 {r.notes && <p className="mt-3 text-[13px] italic text-ink-3">{r.notes}</p>}
-              </Panel>
+              </li>
             );
           })}
         </ul>
@@ -92,7 +92,7 @@ export default function RefereesPage() {
       {referees.length > 0 && short.length > 0 && (
         <section className="mt-8" aria-labelledby="short">
           <h2 id="short" className="section-title mb-3">Programs still short of letters</h2>
-          <Panel flat as="ul">
+          <ul className="panel">
             {short.map(p => {
               const c = letterCounts(p.id, referees);
               return (
@@ -103,7 +103,7 @@ export default function RefereesPage() {
                 </li>
               );
             })}
-          </Panel>
+          </ul>
         </section>
       )}
 
@@ -117,10 +117,10 @@ export default function RefereesPage() {
             ))}
             <Field label="Notes"><textarea className="field" rows={3} value={editing.draft.notes} onChange={e => setEditing({ ...editing, draft: { ...editing.draft, notes: e.target.value } })} /></Field>
             <div className="flex flex-wrap gap-2">
-              <Btn variant="primary" className="flex-1 md:flex-none">{editing.id ? 'Save' : 'Add referee'}</Btn>
-              {editing.id && <Btn variant="danger" type="button" onClick={async () => {
-        if (confirm('Delete this referee and their letter requests?') && await remove('referees', editing.id!, 'Referee deleted')) setEditing(null);
-       }}><Trash2 size={16} aria-hidden /> Delete</Btn>}
+              <button className="btn btn-primary flex-1 md:flex-none">{editing.id ? 'Save' : 'Add referee'}</button>
+              {editing.id && <button type="button" className="btn btn-danger" onClick={async () => {
+                if (confirm('Delete this referee and their letter requests?') && await remove('referees', editing.id!, 'Referee deleted')) setEditing(null);
+              }}><Trash2 size={16} aria-hidden /> Delete</button>}
             </div>
           </form>
         )}

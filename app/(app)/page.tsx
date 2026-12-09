@@ -4,7 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Chip, Progress, Btn, Panel } from '@/components/ui';
+import { Chip, Progress } from '@/components/ui';
 import { addDaysISO, formatDate } from '@/lib/dates';
 import { useApp, useData } from '@/lib/store';
 import { deadlines, lettersOutstanding, outreachStage, staleRecords, type Deadline } from '@/lib/today';
@@ -54,7 +54,7 @@ export default function TodayPage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-        <Panel as="section" aria-labelledby="deadlines" className="min-w-0 px-3 py-2 md:px-5">
+        <section aria-labelledby="deadlines" className="panel min-w-0 px-3 py-2 md:px-5">
           <div className="flex items-baseline justify-between px-1 pb-1 pt-3">
             <h2 id="deadlines" className="section-title">Deadlines</h2>
             <Link href="/calendar" className="text-sm font-semibold text-accent">Calendar</Link>
@@ -64,13 +64,13 @@ export default function TodayPage() {
             {shown.map(d => <LedgerRow key={`${d.kind}-${d.id}`} d={d} />)}
           </ol>
           {overdue.length + upcoming.length > shown.length && (
-            <Btn variant="quiet" className="my-2 w-full" onClick={() => setShowAll(true)}>Show all {overdue.length + upcoming.length}</Btn>
+            <button className="btn btn-quiet my-2 w-full" onClick={() => setShowAll(true)}>Show all {overdue.length + upcoming.length}</button>
           )}
-        </Panel>
+        </section>
 
         <aside className="flex min-w-0 flex-col gap-6">
           {followUps.length > 0 && (
-            <Panel as="section" className="p-4" aria-labelledby="fu">
+            <section className="panel p-4" aria-labelledby="fu">
               <h2 id="fu" className="section-title mb-2">Follow-ups due</h2>
               <ul>
                 {followUps.slice(0, 5).map(s => (
@@ -79,15 +79,15 @@ export default function TodayPage() {
                       <span className="block truncate font-semibold">{s.name}</span>
                       <span className="block truncate text-[13px] text-ink-3">{s.university}</span>
                     </Link>
-                    <Btn size="sm" onClick={() => update('supervisors', s.id, { followUpAt: addDaysISO(today, 10) }, 'Follow-up logged. Next check in 10 days')}>Sent</Btn>
+                    <button className="btn btn-sm" onClick={() => update('supervisors', s.id, { followUpAt: addDaysISO(today, 10) }, 'Follow-up logged. Next check in 10 days')}>Sent</button>
                   </li>
                 ))}
               </ul>
-            </Panel>
+            </section>
           )}
 
           {letters.length > 0 && (
-            <Panel as="section" className="p-4" aria-labelledby="letters">
+            <section className="panel p-4" aria-labelledby="letters">
               <h2 id="letters" className="section-title mb-2">Letters outstanding</h2>
               <ul>
                 {letters.slice(0, 5).map(l => (
@@ -102,10 +102,10 @@ export default function TodayPage() {
                   </li>
                 ))}
               </ul>
-            </Panel>
+            </section>
           )}
 
-          <Panel as="section" className="p-4" aria-labelledby="recheck">
+          <section className="panel p-4" aria-labelledby="recheck">
             <h2 id="recheck" className="section-title">Re-check against the source</h2>
             <p className="mt-1 text-[13px] text-ink-3">Never verified, or last checked more than 60 days ago. Deadlines move each cycle.</p>
             {stale.length === 0 ? (
@@ -118,17 +118,17 @@ export default function TodayPage() {
                       <span className="block truncate text-[14px] font-medium">{r.title}</span>
                       <span className="text-[12px]"><span className="marker">{r.age === null ? 'never verified' : `checked ${r.age} days ago`}</span></span>
                     </Link>
-                    <Btn variant="quiet" icon aria-label={`Mark ${r.title} verified today`} title="I checked it today" onClick={() => verify(r.kind, r.id)}>
+                    <button className="icon-btn" aria-label={`Mark ${r.title} verified today`} title="I checked it today" onClick={() => verify(r.kind, r.id)}>
                       <Check size={18} />
-                    </Btn>
+                    </button>
                   </li>
                 ))}
               </ul>
             )}
             {stale.length > 6 && <Link href="/programs?filter=recheck" className="mt-2 block text-sm font-semibold text-accent">{stale.length - 6} more to re-check</Link>}
-          </Panel>
+          </section>
 
-          <Panel as="section" className="p-4" aria-labelledby="pipe">
+          <section className="panel p-4" aria-labelledby="pipe">
             <h2 id="pipe" className="section-title mb-3">After submission</h2>
             <div className="grid grid-cols-4 gap-2 text-center">
               {pipeline.map(({ s, n }) => (
@@ -138,7 +138,7 @@ export default function TodayPage() {
                 </Link>
               ))}
             </div>
-          </Panel>
+          </section>
         </aside>
       </div>
     </div>
@@ -189,7 +189,7 @@ function NextUp({ d }: { d: Deadline }) {
         <h1 id="next-up" className="hero-title mt-1">{d.title}</h1>
         <p className="hero-meta mt-2">{d.subtitle}</p>
         <p className="hero-meta mt-0.5">{when}{d.nextItem ? `. Next: ${d.nextItem}` : ''}</p>
-        <Btn asChild size="sm" className="mt-4"><Link href={d.href}>Open {d.kind === 'scholarship' ? 'award' : 'program'}</Link></Btn>
+        <Link href={d.href} className="btn btn-sm mt-4">Open {d.kind === 'scholarship' ? 'award' : 'program'}</Link>
       </div>
       <div className="dial relative z-10" role="img" aria-label={`${d.days} days left${d.pct !== undefined ? `, documents ${pct}% ready` : ''}`}>
         <svg viewBox="0 0 120 120" aria-hidden>

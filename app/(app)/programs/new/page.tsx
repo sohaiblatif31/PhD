@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ProgramForm, { emptyProgram } from '@/components/ProgramForm';
-import { PageHeader, Panel } from '@/components/ui';
+import { PageHeader } from '@/components/ui';
 import { newId, useApp } from '@/lib/store';
 
 export default function NewProgramPage() {
@@ -16,7 +16,7 @@ export default function NewProgramPage() {
         <ArrowLeft size={18} aria-hidden /> Programs
       </Link>
       <PageHeader title="Add a program" lede="The checklist builds itself from the GMAT/GRE setting. You can add items later." />
-      <Panel as="div" className="p-4 md:p-6">
+      <div className="panel p-4 md:p-6">
         <ProgramForm initial={emptyProgram()} submitLabel="Add program" onSubmit={async d => {
           const now = new Date().toISOString();
           const id = newId('prog');
@@ -24,7 +24,7 @@ export default function NewProgramPage() {
             router.push(`/programs/${id}`);
           }
         }} />
-      </Panel>
+      </div>
     </div>
   );
 }
