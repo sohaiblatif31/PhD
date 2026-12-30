@@ -10,7 +10,7 @@ export type ProgramDraft = Omit<Program, 'id' | 'supervisors' | 'documents' | 'c
 export const emptyProgram = (): ProgramDraft => ({
   university: '', school: '', program: '', specialization: '', fit: 'Medium', funding: '', fundingAmount: '',
   deadline: '', deadlineDate: null, applyLink: '', eligibility: '', requirements: '', competitiveness: '', otherInfo: '',
-  city: '', province: 'ON', language: 'English', gmatRequired: 'Yes', duration: '', status: 'Not Started', priority: 'Medium', notes: '',
+  city: '', country: 'Canada', province: 'ON', language: 'English', gmatRequired: 'Yes', englishTest: 'Unknown', lettersNeeded: 3, duration: '', status: 'Not Started', priority: 'Medium', notes: '',
 });
 
 const TEXTS: [keyof ProgramDraft, string, string?][] = [
@@ -50,11 +50,16 @@ export default function ProgramForm({ initial, submitLabel, onSubmit, onCancel }
         <Field label="Program"><input className="field" required {...text('program')} /></Field>
         <Field label="Specialization"><input className="field" {...text('specialization')} /></Field>
         <Field label="City"><input className="field" {...text('city')} /></Field>
-        <Field label="Province">
+        <Field label="Country">
+          <select className="field" value={d.country} onChange={e => { const c = e.target.value as ProgramDraft['country']; setD(prev => ({ ...prev, country: c, province: c === 'Canada' ? prev.province || 'ON' : '' })); }}>
+            <option>Canada</option><option value="UAE">United Arab Emirates</option><option>Australia</option>
+          </select>
+        </Field>
+        {d.country === 'Canada' && <Field label="Province">
           <select className="field" value={d.province} onChange={e => set('province', e.target.value)}>
             {PROVINCES.map(p => <option key={p} value={p}>{PROVINCE_NAMES[p]}</option>)}
           </select>
-        </Field>
+        </Field>}
         <Field label="Deadline date" hint="Leave empty for rolling admission.">
           <input className="field" type="date" value={d.deadlineDate ?? ''} onChange={e => set('deadlineDate', e.target.value || null)} />
         </Field>
@@ -64,6 +69,16 @@ export default function ProgramForm({ initial, submitLabel, onSubmit, onCancel }
         <Field label="GMAT / GRE">
           <select className="field" value={d.gmatRequired} onChange={e => set('gmatRequired', e.target.value as ProgramDraft['gmatRequired'])}>
             <option value="Yes">Required</option><option value="Optional">Optional</option><option value="No">Not required</option>
+          </select>
+        </Field>
+        <Field label="English test" hint="Waiver possible: a degree taught in English may replace IELTS or TOEFL.">
+          <select className="field" value={d.englishTest} onChange={e => set('englishTest', e.target.value as ProgramDraft['englishTest'])}>
+            <option>Required</option><option>Waiver possible</option><option value="Unknown">Not checked</option>
+          </select>
+        </Field>
+        <Field label="Reference letters">
+          <select className="field" value={d.lettersNeeded} onChange={e => set('lettersNeeded', Number(e.target.value))}>
+            {[0, 1, 2, 3, 4, 5, 6].map(n => <option key={n}>{n}</option>)}
           </select>
         </Field>
         <Field label="Language">

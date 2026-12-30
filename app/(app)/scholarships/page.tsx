@@ -6,7 +6,7 @@ import { use, useState } from 'react';
 import { Chip, Countdown, Empty, PageHeader, PillSelect } from '@/components/ui';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { useApp } from '@/lib/store';
-import { OPEN_PROGRAM, STALE_AFTER_DAYS } from '@/lib/today';
+import { canFund, OPEN_PROGRAM, STALE_AFTER_DAYS } from '@/lib/today';
 import type { EligibilityStatus, Scholarship, ScholarshipStatus } from '@/lib/types';
 import { ELIGIBILITY_TONE, PROVINCE_NAMES, SCHOLARSHIP_STATUSES, STATUS_TONE, matches } from '@/lib/utils';
 
@@ -49,7 +49,7 @@ export default function ScholarshipsPage({ searchParams }: { searchParams: Promi
       {shown.length === 0 && <div className="panel"><Empty title="Nothing here">Try another filter.</Empty></div>}
       <ul className="grid gap-4 xl:grid-cols-2">
         {shown.map(s => {
-          const targets = programs.filter(p => OPEN_PROGRAM.includes(p.status) && (!s.provinces.length || s.provinces.includes(p.province)));
+          const targets = programs.filter(p => OPEN_PROGRAM.includes(p.status) && canFund(s, p));
           const ago = daysUntil(s.lastVerified, today);
           const stale = ago === null || -ago > STALE_AFTER_DAYS;
           return (
@@ -76,7 +76,7 @@ export default function ScholarshipsPage({ searchParams }: { searchParams: Promi
               {!s.discontinued && (
                 <div className="mt-4 rounded-[10px] bg-surface-2 p-3">
                   <p className="text-[13px] font-semibold text-ink-2">
-                    {s.provinces.length ? `Only for programs in ${s.provinces.map(p => PROVINCE_NAMES[p] ?? p).join(', ')}` : 'Any province'}: {targets.length} of your open programs
+                    {s.provinces.length ? `Only for programs in ${s.provinces.map(p => PROVINCE_NAMES[p] ?? p).join(', ')}` : 'Any Canadian province'}: {targets.length} of your open programs
                   </p>
                   {targets.length > 0 && (
                     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[14px]">

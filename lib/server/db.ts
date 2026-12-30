@@ -83,7 +83,7 @@ async function sample(): Promise<AppData> {
 /** Defaults for fields added by later migrations, so older rows still render. */
 function normalise(data: AppData): AppData {
   return {
-    programs: data.programs.map(p => ({ ...p, notes: p.notes ?? '', documents: p.documents ?? [], supervisors: p.supervisors ?? [], lastVerified: p.lastVerified ?? null })),
+    programs: data.programs.map(p => ({ ...p, notes: p.notes ?? '', documents: p.documents ?? [], supervisors: p.supervisors ?? [], lastVerified: p.lastVerified ?? null, country: p.country ?? 'Canada', englishTest: p.englishTest ?? 'Unknown', lettersNeeded: p.lettersNeeded ?? 3 })),
     scholarships: data.scholarships.map(s => ({ ...s, notes: s.notes ?? '', provinces: s.provinces ?? [], discontinued: s.discontinued ?? false, lastVerified: s.lastVerified ?? null })),
     supervisors: data.supervisors.map(s => ({ ...s, notes: s.notes ?? '', contactedAt: s.contactedAt ?? null, followUpAt: s.followUpAt ?? null, respondedAt: s.respondedAt ?? null })),
     referees: data.referees.map(r => ({ ...r, requests: r.requests ?? [] })),

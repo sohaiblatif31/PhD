@@ -13,12 +13,10 @@ export const CHECKLIST_TEMPLATE: Rule[] = [
   { id: 'd3', name: 'Transcripts' },
   { id: 'd9', name: 'Research proposal' },
   { id: 'd7', name: 'GMAT / GRE score', applies: p => p.gmatRequired !== 'No', optional: p => p.gmatRequired === 'Optional' },
-  { id: 'd8', name: 'English proficiency (IELTS / TOEFL)' },
+  { id: 'd8', name: 'English proof (IELTS / TOEFL, or a waiver)' },
   { id: 'd10', name: 'Application form and fee' },
 ];
 
-// shortcut: three letters, as in the original template; make it a per-program field if a program asks for a different number.
-export const LETTERS_NEEDED = 3;
 const LETTER_DOC_IDS = ['d4', 'd5', 'd6']; // old manual letter rows, now derived from the referee tracker
 export const LETTERS_ID = 'letters';
 
@@ -45,8 +43,8 @@ export function buildChecklist(p: Program, referees: Referee[]): ChecklistItem[]
   const { requested, submitted } = letterCounts(p.id, referees);
   items.push({
     id: LETTERS_ID,
-    name: `Reference letters (${submitted} of ${LETTERS_NEEDED} submitted)`,
-    status: submitted >= LETTERS_NEEDED ? 'Done' : requested > 0 ? 'In Progress' : 'Not Started',
+    name: `Reference letters (${submitted} of ${p.lettersNeeded} submitted)`,
+    status: submitted >= p.lettersNeeded ? 'Done' : requested > 0 ? 'In Progress' : 'Not Started',
     optional: false,
     derived: true,
   });

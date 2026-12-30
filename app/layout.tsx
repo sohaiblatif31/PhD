@@ -6,7 +6,7 @@ const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta',
 
 export const metadata: Metadata = {
   title: { default: 'PhD Tracker', template: '%s · PhD Tracker' },
-  description: 'Deadlines, documents, supervisors and funding for PhD applications in Canada.',
+  description: 'Deadlines, documents, supervisors and funding for PhD applications.',
   appleWebApp: { capable: true, title: 'PhD Tracker', statusBarStyle: 'default' },
   robots: { index: false, follow: false },
 };

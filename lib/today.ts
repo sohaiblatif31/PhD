@@ -1,4 +1,4 @@
-import type { AppData, ApplicationStatus, Program, Priority, ScholarshipStatus } from './types.ts';
+import type { AppData, ApplicationStatus, Program, Priority, Scholarship, ScholarshipStatus } from './types.ts';
 import { buildChecklist, checklistProgress } from './checklist.ts';
 import { daysUntil } from './dates.ts';
 
@@ -116,7 +116,10 @@ export function lettersOutstanding(data: AppData, today: string): LetterChase[] 
   return out.sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
 }
 
-/** Scholarships that can fund a program: not discontinued, and either unrestricted or limited to its province. */
+/** An award can fund a program if both are Canadian and the award has no province limit or includes the program's. */
+export const canFund = (s: Scholarship, p: Program) => p.country === 'Canada' && (!s.provinces?.length || s.provinces.includes(p.province));
+
+/** Awards still running that can fund a program. Every award tracked here is for study in Canada. */
 export function scholarshipsFor(p: Program, data: AppData) {
-  return data.scholarships.filter(s => !s.discontinued && (!s.provinces?.length || s.provinces.includes(p.province)));
+  return data.scholarships.filter(s => !s.discontinued && canFund(s, p));
 }

@@ -9,12 +9,14 @@ import { daysUntil, formatDate } from '@/lib/dates';
 import { useApp } from '@/lib/store';
 import { OPEN_PROGRAM, STALE_AFTER_DAYS } from '@/lib/today';
 import type { ApplicationStatus, Program } from '@/lib/types';
-import { APPLICATION_STATUSES, STATUS_TONE, matches } from '@/lib/utils';
+import { APPLICATION_STATUSES, PROVINCE_NAMES, STATUS_TONE, matches } from '@/lib/utils';
 
 const VIEWS = {
   open: { label: 'To submit', test: (p: Program) => OPEN_PROGRAM.includes(p.status) },
   all: { label: 'All', test: () => true },
   high: { label: 'High priority', test: (p: Program) => p.priority === 'High' && OPEN_PROGRAM.includes(p.status) },
+  nogmat: { label: 'No GMAT/GRE needed', test: (p: Program) => p.gmatRequired !== 'Yes' && OPEN_PROGRAM.includes(p.status) },
+  notests: { label: 'No tests needed', test: (p: Program) => p.gmatRequired !== 'Yes' && p.englishTest === 'Waiver possible' && OPEN_PROGRAM.includes(p.status) },
   recheck: { label: 'Re-check', test: () => true }, // needs today, applied below
   sent: { label: 'Submitted', test: (p: Program) => !OPEN_PROGRAM.includes(p.status) && p.status !== 'Rejected' },
   closed: { label: 'Rejected', test: (p: Program) => p.status === 'Rejected' },
@@ -32,7 +34,7 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
   const update = useApp(s => s.update);
   const [q, setQ] = useState(params.q ?? '');
   const [view, setView] = useState<View>(params.filter && params.filter in VIEWS ? (params.filter as View) : 'open');
-  const [province, setProvince] = useState('');
+  const [place, setPlace] = useState(''); // a country, or a Canadian province code
   const [sort, setSort] = useState<keyof typeof SORTS>('deadline');
 
   const rows = useMemo(() => programs.map(p => {
@@ -47,7 +49,7 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
 
   const shown = rows
     .filter(r => VIEWS[view].test(r.p) && (view !== 'recheck' || (r.stale && OPEN_PROGRAM.includes(r.p.status))))
-    .filter(r => !province || r.p.province === province)
+    .filter(r => !place || r.p.country === place || r.p.province === place)
     .filter(r => matches(q, r.p.university, r.p.program, r.p.school, r.p.specialization, r.p.city, r.p.notes))
     .sort((a, b) => {
       if (sort === 'priority') return RANK[a.p.priority] - RANK[b.p.priority];
@@ -57,7 +59,8 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
       return (a.days ?? Infinity) - (b.days ?? Infinity);
     });
 
-  const provinces = [...new Set(programs.map(p => p.province))].sort();
+  const countries = [...new Set(programs.map(p => p.country))].sort();
+  const provinces = [...new Set(programs.map(p => p.province).filter(Boolean))].sort();
 
   return (
     <div>
@@ -74,9 +77,10 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
           <input className="field pl-10" type="search" placeholder="University, program, city or note" value={q} onChange={e => setQ(e.target.value)} />
         </label>
         <div className="grid grid-cols-2 gap-3 md:flex">
-          <select className="field md:w-40" aria-label="Province" value={province} onChange={e => setProvince(e.target.value)}>
-            <option value="">All provinces</option>
-            {provinces.map(p => <option key={p} value={p}>{p}</option>)}
+          <select className="field md:w-40" aria-label="Country or province" value={place} onChange={e => setPlace(e.target.value)}>
+            <option value="">All places</option>
+            {countries.map(c => <option key={c}>{c}</option>)}
+            {provinces.map(p => <option key={p} value={p}>{PROVINCE_NAMES[p] ?? p}</option>)}
           </select>
           <select className="field md:w-44" aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as keyof typeof SORTS)}>
             {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>Sort: {v}</option>)}
@@ -104,7 +108,7 @@ export default function ProgramsPage({ searchParams }: { searchParams: Promise<{
                 </Link>
                 <span className="block truncate text-[14px] text-ink-2">{p.program}</span>
                 <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-ink-3">
-                  <span>{p.city}{p.province && `, ${p.province}`}</span>
+                  <span>{[p.city, p.province || p.country].filter(Boolean).join(', ')}</span>
                   {p.priority === 'High' && <span className="font-semibold text-red">High priority</span>}
                   {stale && OPEN_PROGRAM.includes(p.status) && <span className="marker">re-check</span>}
                 </span>

@@ -12,6 +12,9 @@ export type Priority = 'High' | 'Medium' | 'Low';
 export type Language = 'English' | 'French' | 'Bilingual';
 export type FitLevel = 'High' | 'Medium' | 'Low';
 export type GmatRequired = 'Yes' | 'No' | 'Optional';
+export type Country = 'Canada' | 'UAE' | 'Australia';
+/** Whether a degree taught in English can replace IELTS/TOEFL. */
+export type EnglishTest = 'Required' | 'Waiver possible' | 'Unknown';
 
 export type DocumentStatus = 'Not Started' | 'In Progress' | 'Done';
 
@@ -38,9 +41,12 @@ export interface Program {
   competitiveness: string;
   otherInfo: string;
   city: string;
-  province: string;
+  country: Country;
+  province: string; // Canadian province code; empty outside Canada
   language: Language;
   gmatRequired: GmatRequired;
+  englishTest: EnglishTest;
+  lettersNeeded: number;
   duration: string;
   status: ApplicationStatus;
   priority: Priority;

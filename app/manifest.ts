@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'PhD Tracker',
     short_name: 'PhD',
-    description: 'Deadlines, documents, supervisors and funding for PhD applications in Canada.',
+    description: 'Deadlines, documents, supervisors and funding for PhD applications.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f4f5f1',

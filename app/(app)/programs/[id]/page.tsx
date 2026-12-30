@@ -63,10 +63,11 @@ export default function ProgramDetail() {
           <h1 className="page-title">{p.university}</h1>
           <p className="mt-2 text-[17px] text-ink-2">{p.program}{p.school && <span className="text-ink-3">, {p.school}</span>}</p>
           <p className="mt-2 flex flex-wrap gap-2">
-            <Chip>{p.city}{p.city && ', '}{PROVINCE_NAMES[p.province] ?? p.province}</Chip>
+            <Chip>{[p.city, PROVINCE_NAMES[p.province] ?? p.country].filter(Boolean).join(', ')}</Chip>
             <Chip>{p.language}</Chip>
             <Chip tone={p.fit === 'High' ? 'moss' : 'neutral'}>{p.fit} fit</Chip>
             <Chip>{p.gmatRequired === 'No' ? 'No GMAT/GRE' : p.gmatRequired === 'Optional' ? 'GMAT/GRE optional' : 'GMAT/GRE required'}</Chip>
+            <Chip>{p.englishTest === 'Required' ? 'English test required' : p.englishTest === 'Unknown' ? 'English rule not checked' : 'English waiver possible'}</Chip>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -206,7 +207,7 @@ export default function ProgramDetail() {
 
           <section className="panel p-4" aria-labelledby="fund">
             <h2 id="fund" className="section-title">Funding you can pair with it</h2>
-            <p className="mb-2 mt-1 text-[13px] text-ink-3">Federal and foundation awards, plus awards for {PROVINCE_NAMES[p.province] ?? p.province}.</p>
+            <p className="mb-2 mt-1 text-[13px] text-ink-3">{p.country === 'Canada' ? `Federal and foundation awards, plus awards for ${PROVINCE_NAMES[p.province] ?? p.province}.` : 'The awards tracked here are for Canada. See the funding package on this page.'}</p>
             <ul>
               {funding.map(f => (
                 <li key={f.id} className="border-t border-line first:border-0">

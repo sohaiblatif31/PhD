@@ -10,7 +10,7 @@ import type { AppData, Program, Referee, Scholarship } from '../lib/types.ts';
 const prog = (o: Partial<Program> = {}): Program => ({
   id: 'p1', university: 'Uni', school: 'S', program: 'PhD', specialization: '', fit: 'High', funding: '', fundingAmount: '',
   deadline: '', deadlineDate: '2027-01-15', applyLink: '', eligibility: '', requirements: '', competitiveness: '', otherInfo: '',
-  city: '', province: 'ON', language: 'English', gmatRequired: 'Yes', duration: '', status: 'Writing', priority: 'High',
+  city: '', country: 'Canada', province: 'ON', language: 'English', gmatRequired: 'Yes', englishTest: 'Unknown', lettersNeeded: 3, duration: '', status: 'Writing', priority: 'High',
   supervisors: [], notes: '', documents: [], lastVerified: null, createdAt: '', updatedAt: '', ...o,
 });
 const schol = (o: Partial<Scholarship> = {}): Scholarship => ({
@@ -117,4 +117,17 @@ test('buildICS writes all-day events with escaping, alarms and folding', () => {
 
 test('toCSV quotes and serialises', () => {
   assert.equal(toCSV([{ a: 'x,y', b: ['1'], c: null, d: 'say "hi"' }]), 'a,b,c,d\r\n"x,y","[""1""]",,"say ""hi"""\r\n');
+});
+
+test('Canadian awards never match a program in another country', () => {
+  const d = data({ scholarships: [schol({ id: 'fed' }), schol({ id: 'on', provinces: ['ON'] })] });
+  assert.equal(scholarshipsFor(prog(), d).length, 2);
+  assert.equal(scholarshipsFor(prog({ country: 'UAE', province: '' }), d).length, 0);
+});
+
+test('letters row uses the number the program asks for', () => {
+  const ref = (id: string): Referee => ({ id, name: id, email: '', affiliation: '', relationship: '', notes: '', createdAt: '', requests: [{ programId: 'p1', requestedAt: '2027-01-01', submittedAt: '2027-01-02' }] });
+  const status = (n: number) => buildChecklist(prog({ lettersNeeded: n }), [ref('a'), ref('b')]).find(i => i.id === LETTERS_ID)?.status;
+  assert.equal(status(2), 'Done');
+  assert.equal(status(3), 'In Progress');
 });

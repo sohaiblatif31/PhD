@@ -4,7 +4,7 @@ import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Chip, Countdown, Empty, Field, PageHeader, Sheet } from '@/components/ui';
-import { LETTERS_NEEDED, letterCounts } from '@/lib/checklist';
+import { letterCounts } from '@/lib/checklist';
 import { daysUntil, formatDate } from '@/lib/dates';
 import { newId, useApp } from '@/lib/store';
 import { OPEN_PROGRAM } from '@/lib/today';
@@ -21,7 +21,7 @@ export default function RefereesPage() {
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
 
   const open = programs.filter(p => OPEN_PROGRAM.includes(p.status)).sort((a, b) => (a.deadlineDate ?? '9999').localeCompare(b.deadlineDate ?? '9999'));
-  const short = open.filter(p => letterCounts(p.id, referees).submitted < LETTERS_NEEDED);
+  const short = open.filter(p => letterCounts(p.id, referees).submitted < p.lettersNeeded);
   const setRequests = (r: Referee, requests: LetterRequest[], done: string) => update('referees', r.id, { requests }, done);
 
   async function save() {
@@ -35,7 +35,7 @@ export default function RefereesPage() {
 
   return (
     <div>
-      <PageHeader title="Referees" lede={`Who is writing for you, for which programs, and what has arrived. Each program counts as ready at ${LETTERS_NEEDED} submitted letters.`}
+      <PageHeader title="Referees" lede="Who is writing for you, for which programs, and what has arrived. Each program counts as ready when it has the number of letters it asks for."
         actions={<button className="btn btn-primary" onClick={() => setEditing({ id: null, draft: empty() })}><Plus size={18} aria-hidden /> Add referee</button>} />
 
       {referees.length === 0 ? (
@@ -98,7 +98,7 @@ export default function RefereesPage() {
               return (
                 <li key={p.id} className="list-row flex items-center gap-3">
                   <Link href={`/programs/${p.id}`} className="min-w-0 flex-1 font-semibold hover:text-accent">{p.university}</Link>
-                  <Chip tone={c.requested >= LETTERS_NEEDED ? 'amber' : 'red'}>{c.submitted} in, {c.requested} asked</Chip>
+                  <Chip tone={c.requested >= p.lettersNeeded ? 'amber' : 'red'}>{c.submitted} in, {c.requested} asked</Chip>
                   <Countdown days={daysUntil(p.deadlineDate, today)} className="hidden sm:inline-flex" />
                 </li>
               );
