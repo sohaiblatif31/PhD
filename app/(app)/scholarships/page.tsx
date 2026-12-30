@@ -76,7 +76,7 @@ export default function ScholarshipsPage({ searchParams }: { searchParams: Promi
               {!s.discontinued && (
                 <div className="mt-4 rounded-[10px] bg-surface-2 p-3">
                   <p className="text-[13px] font-semibold text-ink-2">
-                    {s.provinces.length ? `Only for programs in ${s.provinces.map(p => PROVINCE_NAMES[p] ?? p).join(', ')}` : 'Any Canadian province'}: {targets.length} of your open programs
+                    {s.provinces.length ? `Only for programs in ${s.provinces.map(p => PROVINCE_NAMES[p] ?? p).join(', ')}` : s.country === 'Canada' ? 'Any Canadian province' : `Only for programs in ${s.country === 'UAE' ? 'the UAE' : s.country}`}: {targets.length} of your open programs
                   </p>
                   {targets.length > 0 && (
                     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[14px]">

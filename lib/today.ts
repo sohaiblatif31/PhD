@@ -116,10 +116,10 @@ export function lettersOutstanding(data: AppData, today: string): LetterChase[] 
   return out.sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
 }
 
-/** An award can fund a program if both are Canadian and the award has no province limit or includes the program's. */
-export const canFund = (s: Scholarship, p: Program) => p.country === 'Canada' && (!s.provinces?.length || s.provinces.includes(p.province));
+/** An award can fund a program in the same country, if it has no province limit or includes the program's. */
+export const canFund = (s: Scholarship, p: Program) => p.country === s.country && (!s.provinces?.length || s.provinces.includes(p.province));
 
-/** Awards still running that can fund a program. Every award tracked here is for study in Canada. */
+/** Awards still running that can fund a program. */
 export function scholarshipsFor(p: Program, data: AppData) {
   return data.scholarships.filter(s => !s.discontinued && canFund(s, p));
 }

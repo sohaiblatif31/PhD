@@ -28,7 +28,7 @@ const scholarship = z.object({
   eligibility: text, requirements: text, competitiveness: text, notes: text, eligibleForMe: z.enum(['Yes', 'Partial', 'No']),
   status: z.enum(['Not Started', 'Preparing', 'Applied', 'Awarded', 'Not Awarded']), internationalEligible: z.boolean(),
   category: z.enum(['Federal', 'Provincial', 'Industry', 'Foundation']), lastVerified: date, discontinued: z.boolean(),
-  provinces: z.array(z.string().max(4)).max(13),
+  country: z.enum(['Canada', 'UAE', 'Australia']), provinces: z.array(z.string().max(4)).max(13),
 }).strict();
 
 const supervisor = z.object({

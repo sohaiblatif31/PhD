@@ -207,7 +207,7 @@ export default function ProgramDetail() {
 
           <section className="panel p-4" aria-labelledby="fund">
             <h2 id="fund" className="section-title">Funding you can pair with it</h2>
-            <p className="mb-2 mt-1 text-[13px] text-ink-3">{p.country === 'Canada' ? `Federal and foundation awards, plus awards for ${PROVINCE_NAMES[p.province] ?? p.province}.` : 'The awards tracked here are for Canada. See the funding package on this page.'}</p>
+            <p className="mb-2 mt-1 text-[13px] text-ink-3">{p.country === 'Canada' ? `Federal and foundation awards, plus awards for ${PROVINCE_NAMES[p.province] ?? p.province}.` : 'Awards that can be used in this country. Also see the funding package on this page.'}</p>
             <ul>
               {funding.map(f => (
                 <li key={f.id} className="border-t border-line first:border-0">

@@ -23,6 +23,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Federal',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: [],
   },
   {
@@ -44,6 +45,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Foundation',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: [],
   },
   {
@@ -65,6 +67,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Industry',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: [],
   },
   {
@@ -86,6 +89,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Provincial',
     lastVerified: AUDIT_DATE,
     discontinued: false,
+    country: 'Canada',
     provinces: ['ON'],
   },
   {
@@ -107,6 +111,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Provincial',
     lastVerified: AUDIT_DATE,
     discontinued: false,
+    country: 'Canada',
     provinces: ['QC'],
   },
   {
@@ -128,6 +133,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Provincial',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: ['AB'],
   },
 
@@ -152,6 +158,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Provincial',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: ['ON'],
   },
 
@@ -174,6 +181,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Federal',
     lastVerified: AUDIT_DATE,
     discontinued: true,
+    country: 'Canada',
     provinces: [],
   },
 
@@ -196,6 +204,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Provincial',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: ['BC'],
   },
 
@@ -218,6 +227,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Industry',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: [],
   },
 
@@ -240,6 +250,7 @@ export const seedScholarships: Scholarship[] = [
     category: 'Federal',
     lastVerified: null,
     discontinued: false,
+    country: 'Canada',
     provinces: [],
   },
 ];

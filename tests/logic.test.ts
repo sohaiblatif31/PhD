@@ -16,7 +16,7 @@ const prog = (o: Partial<Program> = {}): Program => ({
 const schol = (o: Partial<Scholarship> = {}): Scholarship => ({
   id: 's1', name: 'Award', shortName: 'A', value: '', valueAmount: '', deadline: '', deadlineDate: null, link: '', eligibility: '',
   requirements: '', competitiveness: '', notes: '', eligibleForMe: 'Yes', status: 'Not Started', internationalEligible: true,
-  category: 'Federal', lastVerified: null, discontinued: false, provinces: [], ...o,
+  category: 'Federal', lastVerified: null, discontinued: false, country: 'Canada', provinces: [], ...o,
 });
 const data = (o: Partial<AppData> = {}): AppData => ({ programs: [], scholarships: [], supervisors: [], referees: [], ...o });
 
@@ -119,10 +119,13 @@ test('toCSV quotes and serialises', () => {
   assert.equal(toCSV([{ a: 'x,y', b: ['1'], c: null, d: 'say "hi"' }]), 'a,b,c,d\r\n"x,y","[""1""]",,"say ""hi"""\r\n');
 });
 
-test('Canadian awards never match a program in another country', () => {
+test('awards only match programs in their own country', () => {
   const d = data({ scholarships: [schol({ id: 'fed' }), schol({ id: 'on', provinces: ['ON'] })] });
   assert.equal(scholarshipsFor(prog(), d).length, 2);
   assert.equal(scholarshipsFor(prog({ country: 'UAE', province: '' }), d).length, 0);
+  const uae = data({ scholarships: [schol({ country: 'UAE' })] });
+  assert.equal(scholarshipsFor(prog({ country: 'UAE', province: '' }), uae).length, 1);
+  assert.equal(scholarshipsFor(prog(), uae).length, 0);
 });
 
 test('letters row uses the number the program asks for', () => {

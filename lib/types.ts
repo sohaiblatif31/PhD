@@ -80,6 +80,7 @@ export interface Scholarship {
   category: 'Federal' | 'Provincial' | 'Industry' | 'Foundation';
   lastVerified: string | null; // ISO date — when this scholarship was last checked against official source
   discontinued: boolean; // true if scholarship no longer exists / has been merged
+  country: Country; // where the award can be used
   provinces: string[]; // province codes the award is limited to; empty = any province
 }
 
